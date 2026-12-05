@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maya 3D Studio</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#252525;color:#ddd;overflow:hidden;height:100vh}
+button,select{cursor:pointer;color:#ddd;background:#444;border:1px solid #555;border-radius:3px;padding:7px 10px}
+button:hover{background:#596b7b}button.active{background:#397eae}
+.topbar{height:42px;background:#383838;display:flex;align-items:center;gap:20px;padding:0 12px;border-bottom:1px solid #171717}
+.logo{color:#79baff;font-size:20px;font-weight:bold}
+.menu{display:flex;gap:15px;font-size:12px}
+.toolbar{height:42px;background:#303030;display:flex;align-items:center;gap:6px;padding:5px 10px;overflow-x:auto}
+.toolbar button{white-space:nowrap;font-size:11px}
+.workspace{display:flex;height:calc(100vh - 174px);min-height:180px}
+.toolbox{width:155px;min-width:115px;background:#353535;padding:10px;overflow-y:auto}
+.panel-title{color:#80bfff;font-size:12px;margin:12px 0 8px;font-weight:bold}
+.toolbox button{display:block;width:100%;text-align:left;margin-bottom:5px;font-size:11px}
+.viewport-area{flex:1;min-width:0;display:flex;flex-direction:column}
+.viewport-header{height:30px;flex-shrink:0;background:#414141;display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:11px}
+#viewport{flex:1;min-height:0;position:relative;background:#252525}
+#viewport canvas{display:block;width:100%;height:100%}
+.outliner{width:180px;min-width:130px;background:#353535;padding:10px;overflow-y:auto;font-size:11px}
+.outliner-item{padding:8px;border-bottom:1px solid #484848;cursor:pointer}
+.outliner-item:hover,.outliner-item.selected{background:#50677c}
+.timeline{height:90px;background:#333;border-top:1px solid #171717;padding:9px 12px}
+.timeline-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:11px}
+.timeline-controls{display:flex;gap:5px}.timeline-controls button{padding:4px 10px}
+#timeline{width:100%;accent-color:#64b5f6}
+.frame-labels{display:flex;justify-content:space-between;font-size:10px;color:#aaa;margin-top:5px}
+#status{position:absolute;bottom:10px;left:10px;font-size:11px;color:#bbb;pointer-events:none}
+@media(max-width:700px){.menu{display:none}.toolbox{width:100px;min-width:100px;padding:5px}.outliner{display:none}.toolbox button{font-size:9px;padding:7px 3px}.toolbar{gap:4px}.toolbar button{padding:6px}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="logo">MAYA</div><nav class="menu"><span>File</span><span>Edit</span><span>Create</span><span>Select</span><span>Modify</span><span>Display</span><span>Windows</span></nav></header>
+<div class="toolbar">
+<button onclick="createObject('box')">+ Cube</button><button onclick="createObject('sphere')">+ Sphere</button><button onclick="createObject('cylinder')">+ Cylinder</button><button onclick="createObject('cone')">+ Cone</button><button onclick="deleteObject()">Delete</button><button onclick="resetCamera()">Reset View</button><button onclick="toggleGrid()">Grid</button>
+</div>
+<div class="workspace">
+<aside class="toolbox">
+<div class="panel-title">TOOLBOX</div>
+<button id="selectBtn" class="active" onclick="setTool('select')">Select</button><button id="moveBtn" onclick="setTool('translate')">Move</button><button id="rotateBtn" onclick="setTool('rotate')">Rotate</button><button id="scaleBtn" onclick="setTool('scale')">Scale</button>
+<div class="panel-title">MODELING</div>
+<button onclick="extrudeObject()">Extrude</button><button onclick="bevelObject()">Bevel</button><button onclick="duplicateObject()">Duplicate</button><button onclick="deleteObject()">Delete</button>
+<div class="panel-title">VIEW</div><button onclick="resetCamera()">Perspective</button><button onclick="toggleGrid()">Toggle Grid</button>
+</aside>
+<main class="viewport-area"><div class="viewport-header"><span>Perspective View</span><span>Shading | Lighting | Show</span></div><div id="viewport"><div id="status">Ready | Perspective View</div></div></main>
+<aside class="outliner"><div class="panel-title">OUTLINER</div><div id="objectList"></div></aside>
+</div>
+<footer class="timeline">
+<div class="timeline-top"><div class="timeline-controls"><button onclick="changeFrame(-1)">◀</button><button onclick="togglePlayback()" id="playBtn">▶</button><button onclick="stopPlayback()">■</button><button onclick="changeFrame(1)">▶|</button></div><span>Frame: <b id="frameNumber">1</b></span></div>
+<input type="range" id="timeline" min="1" max="120" value="1"><div class="frame-labels"><span>1</span><span>30</span><span>60</span><span>90</span><span>120</span></div>
+</footer>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js';
+import { TransformControls } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/TransformControls.js';
+const container=document.getElementById('viewport');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x252525);
+const camera=new THREE.PerspectiveCamera(60,1,0.1,1000);camera.position.set(7,6,9);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;container.appendChild(renderer.domElement);
+const orbit=new OrbitControls(camera,renderer.domElement);orbit.enableDamping=true;
+scene.add(new THREE.AmbientLight(0xffffff,1.1));
+const light=new THREE.DirectionalLight(0xffffff,2);light.position.set(6,10,7);light.castShadow=true;scene.add(light);
+const grid=new THREE.GridHelper(30,30,0x777777,0x444444);scene.add(grid);
+const axes=new THREE.AxesHelper(3);scene.add(axes);
+const transform=new TransformControls(camera,renderer.domElement);scene.add(transform.getHelper());
+transform.addEventListener('dragging-changed',event=>{orbit.enabled=!event.value});
+let objects=[],selectedObject=null,gridVisible=true;
+function updateOutliner(){const list=document.getElementById('objectList');list.innerHTML='';objects.forEach(obj=>{const item=document.createElement('div');item.className='outliner-item'+(obj===selectedObject?' selected':'');item.textContent=obj.name;item.onclick=()=>selectObject(obj);list.appendChild(item)})}
+function selectObject(obj){selectedObject=obj;transform.attach(obj);updateOutliner();document.getElementById('status').textContent='Selected: '+obj.name}
+function createObject(type){let geometry;switch(type){case'sphere':geometry=new THREE.SphereGeometry(1,32,24);break;case'cylinder':geometry=new THREE.CylinderGeometry(1,1,2,32);break;case'cone':geometry=new THREE.ConeGeometry(1,2,32);break;default:geometry=new THREE.BoxGeometry(2,2,2)}
+const material=new THREE.MeshStandardMaterial({color:0x999999,roughness:0.55,metalness:0.1});const mesh=new THREE.Mesh(geometry,material);mesh.name=type.charAt(0).toUpperCase()+type.slice(1)+'_'+(objects.length+1);mesh.position.y=1;mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);objects.push(mesh);selectObject(mesh);updateOutliner()}
+function deleteObject(){if(!selectedObject)return;scene.remove(selectedObject);objects=objects.filter(obj=>obj!==selectedObject);transform.detach();selectedObject=null;updateOutliner()}
+function duplicateObject(){if(!selectedObject)return;const clone=selectedObject.clone();clone.name=selectedObject.name+'_Copy';clone.position.x+=2;scene.add(clone);objects.push(clone);selectObject(clone);updateOutliner()}
+function setTool(tool){document.querySelectorAll('.toolbox button').forEach(btn=>btn.classList.remove('active'));const ids={select:'selectBtn',translate:'moveBtn',rotate:'rotateBtn',scale:'scaleBtn'};document.getElementById(ids[tool]).classList.add('active');if(tool==='select'){transform.detach()}else if(selectedObject){transform.attach(selectedObject);transform.setMode(tool)}document.getElementById('status').textContent='Tool: '+tool}
+function extrudeObject(){if(!selectedObject)return;selectedObject.scale.y*=1.25;document.getElementById('status').textContent='Extrude approximation applied'}
+function bevelObject(){if(!selectedObject)return;selectedObject.geometry=selectedObject.geometry.clone();selectedObject.geometry.computeVertexNormals();document.getElementById('status').textContent='Normals recalculated'}
+function resetCamera(){camera.position.set(7,6,9);orbit.target.set(0,0,0);orbit.update()}
+function toggleGrid(){gridVisible=!gridVisible;grid.visible=gridVisible;axes.visible=gridVisible}
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
+renderer.domElement.addEventListener('pointerdown',event=>{if(transform.dragging)return;const rect=renderer.domElement.getBoundingClientRect();pointer.x=((event.clientX-rect.left)/rect.width)*2-1;pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(objects);if(hits.length)selectObject(hits[0].object)});
+const timeline=document.getElementById('timeline'),frameNumber=document.getElementById('frameNumber');let playing=false,lastTime=0,animationId=null;
+timeline.addEventListener('input',()=>{frameNumber.textContent=timeline.value});
+function changeFrame(amount){timeline.value=Math.max(1,Math.min(120,Number(timeline.value)+amount));frameNumber.textContent=timeline.value}
+function togglePlayback(){playing=!playing;document.getElementById('playBtn').textContent=playing?'Ⅱ':'▶';if(playing){lastTime=0;animateTimeline()}else cancelAnimationFrame(animationId)}
+function animateTimeline(time){if(!playing)return;if(!lastTime)lastTime=time;if(time-lastTime>=100){let frame=Number(timeline.value)+1;if(frame>120)frame=1;timeline.value=frame;frameNumber.textContent=frame;lastTime=time}animationId=requestAnimationFrame(animateTimeline)}
+function stopPlayback(){playing=false;cancelAnimationFrame(animationId);document.getElementById('playBtn').textContent='▶';timeline.value=1;frameNumber.textContent=1}
+function resize(){const width=container.clientWidth,height=container.clientHeight;if(!width||!height)return;camera.aspect=width/height;camera.updateProjectionMatrix();renderer.setSize(width,height)}
+const resizeObserver=new ResizeObserver(resize);resizeObserver.observe(container);resize();
+function render(){requestAnimationFrame(render);orbit.update();renderer.render(scene,camera)}
+createObject('box');render();
+Object.assign(window,{createObject,deleteObject,duplicateObject,selectObject,setTool,extrudeObject,bevelObject,resetCamera,toggleGrid,changeFrame,togglePlayback,stopPlayback});
+</script>
+</body>
+</html>
