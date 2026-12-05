@@ -3,228 +3,195 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Maya 3D Studio</title>
+<title>MAYA 3D STUDIO</title>
 <style>
+:root{--bg:#242424;--panel:#333;--panel2:#3c3c3c;--line:#1b1b1b;--text:#ddd;--muted:#aaa;--accent:#3987bd;--hover:#4b6275}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;background:#252525;color:#ddd;overflow:hidden;height:100vh}
-button,select{cursor:pointer;color:#ddd;background:#444;border:1px solid #555;border-radius:3px;padding:7px 10px}
-button:hover{background:#596b7b}button.active{background:#397eae}
-.topbar{height:42px;background:#383838;display:flex;align-items:center;gap:20px;padding:0 12px;border-bottom:1px solid #171717}
-.logo{color:#79baff;font-size:20px;font-weight:bold}
-.menu{display:flex;align-items:center;gap:15px;font-size:12px}
-.menu-wrap{position:relative}
-.menu-trigger{background:transparent;border:0;padding:7px 5px;font-size:12px;color:#ddd}
-.menu-trigger:hover,.menu-trigger[aria-expanded="true"]{background:#505050}
-.dropdown{display:none;position:absolute;top:100%;left:0;min-width:190px;background:#383838;border:1px solid #555;box-shadow:0 8px 20px #0008;z-index:20;padding:5px}
-.dropdown.open{display:block}
-.dropdown button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:9px 10px;font-size:12px;white-space:nowrap}
-.dropdown button:hover{background:#50677c}
-.menu-separator{height:1px;background:#555;margin:4px 2px}
-.toolbar{height:42px;background:#303030;display:flex;align-items:center;gap:6px;padding:5px 10px;overflow-x:auto}
-.toolbar button{white-space:nowrap;font-size:11px}
-.workspace{display:flex;height:calc(100vh - 174px);min-height:180px}
-.toolbox{width:155px;min-width:115px;background:#353535;padding:10px;overflow-y:auto}
-.panel-title{color:#80bfff;font-size:12px;margin:12px 0 8px;font-weight:bold}
-.toolbox button{display:block;width:100%;text-align:left;margin-bottom:5px;font-size:11px}
+html,body{height:100%;width:100%;overflow:hidden}
+body{font:12px Arial,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;background:#454545;border:1px solid #595959;border-radius:3px;padding:6px 9px}
+button:hover{background:#596b7b}button:disabled{opacity:.45;cursor:not-allowed}
+button.active,.menu-trigger[aria-expanded=true]{background:#286b9a;border-color:#438bb8}
+.topbar{height:42px;min-height:42px;background:#383838;display:flex;align-items:center;gap:18px;padding:0 12px;border-bottom:1px solid var(--line);z-index:30}
+.logo{font-size:18px;font-weight:bold;letter-spacing:.5px;color:#83c5ff;white-space:nowrap}
+.menu{display:flex;align-items:center;gap:2px;height:100%}.menu-wrap{position:relative;height:100%;display:flex;align-items:center}
+.menu-trigger{background:transparent;border:0;padding:8px 9px;font-size:12px}
+.dropdown{display:none;position:absolute;top:100%;left:0;min-width:205px;background:#383838;border:1px solid #555;box-shadow:0 8px 20px #000a;z-index:100;padding:5px}
+.dropdown.open{display:block}.dropdown button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:8px 10px;white-space:nowrap}
+.dropdown button:hover{background:#50677c}.menu-separator{height:1px;background:#555;margin:4px 2px}
+.toolbar{min-height:40px;background:#303030;display:flex;align-items:center;gap:5px;padding:5px 9px;overflow-x:auto;white-space:nowrap;border-bottom:1px solid #191919}
+.toolbar button{font-size:11px}.toolbar .spacer{flex:1}
+.workspace{display:flex;flex:1;min-height:0;overflow:hidden}
+.toolbox{width:154px;min-width:135px;background:#353535;padding:9px;overflow:auto;border-right:1px solid #202020}
+.panel-title{color:#83bff0;font-size:11px;margin:10px 0 7px;font-weight:bold;letter-spacing:.5px}
+.toolbox button{display:block;width:100%;text-align:left;margin-bottom:4px;font-size:11px;padding:7px}
 .viewport-area{flex:1;min-width:0;display:flex;flex-direction:column}
-.viewport-header{height:30px;flex-shrink:0;background:#414141;display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:11px}
-#viewport{flex:1;min-height:0;position:relative;background:#252525}
-#viewport canvas{display:block;width:100%;height:100%}
-.outliner{width:180px;min-width:130px;background:#353535;padding:10px;overflow-y:auto;font-size:11px}
-.outliner-item{padding:8px;border-bottom:1px solid #484848;cursor:pointer}
-.outliner-item:hover,.outliner-item.selected{background:#50677c}
-.timeline{height:90px;background:#333;border-top:1px solid #171717;padding:9px 12px}
+.viewport-header{height:29px;min-height:29px;background:#414141;display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:11px;color:#ccc}
+#viewport{flex:1;min-height:0;position:relative;background:#252525;touch-action:none}
+#viewport canvas{display:block;width:100%;height:100%;outline:none}
+#status{position:absolute;bottom:9px;left:10px;font-size:11px;color:#bbb;pointer-events:none;text-shadow:0 1px 2px #000}
+.viewport-hint{position:absolute;right:10px;bottom:9px;color:#888;font-size:10px;pointer-events:none}
+.outliner{width:190px;min-width:155px;background:#353535;padding:9px;overflow:auto;border-left:1px solid #202020}
+.outliner-head{display:flex;align-items:center;justify-content:space-between}
+.outliner-item{padding:7px 6px;border-bottom:1px solid #484848;cursor:pointer;display:flex;gap:7px;align-items:center;overflow:hidden}
+.outliner-item:hover,.outliner-item.selected{background:#50677c}.outliner.collapsed{display:none!important}.outliner-item .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.outliner-item .kind{color:#8ebde0;font-size:10px;min-width:12px}
+.timeline{height:91px;min-height:91px;background:#333;border-top:1px solid #171717;padding:8px 12px}
 .timeline-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:11px}
 .timeline-controls{display:flex;gap:5px}.timeline-controls button{padding:4px 10px}
-#timeline{width:100%;accent-color:#64b5f6}
-.frame-labels{display:flex;justify-content:space-between;font-size:10px;color:#aaa;margin-top:5px}
-#status{position:absolute;bottom:10px;left:10px;font-size:11px;color:#bbb;pointer-events:none}
-@media(max-width:700px){.menu{display:flex;gap:5px;overflow:visible}.menu>span{display:none}.menu-trigger{font-size:11px;padding:7px 4px}.toolbox{width:100px;min-width:100px;padding:5px}.outliner{display:none}.toolbox button{font-size:9px;padding:7px 3px}.toolbar{gap:4px}.toolbar button{padding:6px}}
+#timeline{width:100%;accent-color:#64b5f6;cursor:pointer}
+.frame-labels{display:flex;justify-content:space-between;font-size:10px;color:#aaa;margin-top:4px}
+#modelFileInput{display:none}
+.toast{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#202020eF;border:1px solid #666;padding:8px 12px;border-radius:4px;z-index:10;pointer-events:none;opacity:0;transition:opacity .2s}
+.toast.show{opacity:1}
+@media(max-width:760px){
+ .topbar{gap:7px;padding:0 6px}.logo{font-size:15px}.menu{overflow-x:auto}.menu-trigger{padding:7px 6px;font-size:11px}
+ .toolbox{width:112px;min-width:112px;padding:6px}.toolbox button{font-size:10px;padding:7px 4px}
+ .outliner{width:150px;min-width:140px}.toolbar{min-height:42px}
+}
+@media(max-width:520px){
+ .topbar{height:auto;min-height:40px;flex-wrap:wrap;padding:4px 6px}.menu{flex:1;height:32px}
+ .workspace{position:relative}.toolbox{width:83px;min-width:83px;padding:4px}.toolbox .panel-title{font-size:9px}.toolbox button{font-size:9px;padding:7px 3px}
+ .outliner{position:absolute;right:0;top:0;bottom:0;width:155px;z-index:15;box-shadow:-5px 0 12px #0007}
+ .outliner.hidden-mobile{display:none}.timeline{height:83px;min-height:83px;padding:6px 8px}
+}
 </style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
 </head>
 <body>
-<header class="topbar"><div class="logo">MAYA</div><nav class="menu">
-<div class="menu-wrap">
-<button class="menu-trigger" aria-expanded="false" onclick="toggleMenu('fileMenu', this)">File ▾</button>
-<div class="dropdown" id="fileMenu">
-<button onclick="newScene()">New Scene</button>
-<button onclick="openModelImport()">Import 3D Model…</button>
-<div class="menu-separator"></div>
-<button onclick="closeMenus()">Close Menu</button>
-</div>
-</div>
-<div class="menu-wrap">
-<button class="menu-trigger" aria-expanded="false" onclick="toggleMenu('editMenu', this)">Edit ▾</button>
-<div class="dropdown" id="editMenu">
-<button onclick="duplicateObject();closeMenus()">Duplicate</button>
-<button onclick="deleteObject();closeMenus()">Delete</button>
-<button onclick="selectAllObjects();closeMenus()">Select All</button>
-</div>
-</div>
-<span>Create</span><span>Select</span><span>Modify</span><span>Display</span><span>Windows</span>
-</nav>
-<input type="file" id="modelFileInput" accept=".glb,.gltf,.obj,.stl" hidden></header>
+<header class="topbar">
+ <div class="logo">MAYA 3D STUDIO</div>
+ <nav class="menu" aria-label="Main menu">
+  <div class="menu-wrap"><button class="menu-trigger" aria-expanded="false" data-menu="fileMenu">File ▾</button><div class="dropdown" id="fileMenu">
+   <button data-action="newScene">New Scene</button><button data-action="openModelImport">Import 3D Model…</button><div class="menu-separator"></div><button data-action="closeMenus">Close Menu</button>
+  </div></div>
+  <div class="menu-wrap"><button class="menu-trigger" aria-expanded="false" data-menu="editMenu">Edit ▾</button><div class="dropdown" id="editMenu">
+   <button data-action="undo">Undo <span style="float:right;color:#999">Ctrl+Z</span></button><button data-action="redo">Redo <span style="float:right;color:#999">Ctrl+Y</span></button><div class="menu-separator"></div><button data-action="duplicateObject">Duplicate</button><button data-action="deleteObject">Delete</button><button data-action="selectAllObjects">Select All</button>
+  </div></div>
+  <div class="menu-wrap"><button class="menu-trigger" aria-expanded="false" data-menu="createMenu">Create ▾</button><div class="dropdown" id="createMenu">
+   <button data-create="box">Polygon Primitives ▸ Cube</button><button data-create="sphere">Sphere</button><button data-create="cylinder">Cylinder</button><button data-create="cone">Cone</button>
+  </div></div>
+  <div class="menu-wrap"><button class="menu-trigger" aria-expanded="false" data-menu="selectMenu">Select ▾</button><div class="dropdown" id="selectMenu">
+   <button data-action="selectAllObjects">Select All</button><button data-action="deselectObject">Deselect</button>
+  </div></div>
+  <div class="menu-wrap"><button class="menu-trigger" aria-expanded="false" data-menu="modifyMenu">Modify ▾</button><div class="dropdown" id="modifyMenu">
+   <button data-tool="translate">Move</button><button data-tool="rotate">Rotate</button><button data-tool="scale">Scale</button><button data-action="duplicateObject">Duplicate</button>
+  </div></div>
+  <div class="menu-wrap"><button class="menu-trigger" aria-expanded="false" data-menu="displayMenu">Display ▾</button><div class="dropdown" id="displayMenu">
+   <button data-action="toggleGrid">Toggle Grid</button><button data-action="toggleAxes">Toggle Axes</button><button data-action="resetCamera">Reset Perspective View</button>
+  </div></div>
+  <div class="menu-wrap"><button class="menu-trigger" aria-expanded="false" data-menu="windowsMenu">Windows ▾</button><div class="dropdown" id="windowsMenu">
+   <button data-action="toggleOutliner">Toggle Outliner</button><button data-action="resetCamera">Reset View</button>
+  </div></div>
+ </nav>
+ <input type="file" id="modelFileInput" accept=".glb,.gltf,.obj,.stl,.mtl,.bin,.png,.jpg,.jpeg,.webp" multiple>
+</header>
 <div class="toolbar">
-<button onclick="createObject('box')">+ Cube</button><button onclick="createObject('sphere')">+ Sphere</button><button onclick="createObject('cylinder')">+ Cylinder</button><button onclick="createObject('cone')">+ Cone</button><button onclick="deleteObject()">Delete</button><button onclick="resetCamera()">Reset View</button><button onclick="toggleGrid()">Grid</button>
+ <button data-create="box">+ Cube</button><button data-create="sphere">+ Sphere</button><button data-create="cylinder">+ Cylinder</button><button data-create="cone">+ Cone</button>
+ <button data-action="duplicateObject">Duplicate</button><button data-action="deleteObject">Delete</button><button data-action="undo">Undo</button><button data-action="redo">Redo</button>
+ <span class="spacer"></span><button data-action="resetCamera">Reset View</button><button data-action="toggleGrid">Grid</button><button data-action="toggleOutliner">Outliner</button>
 </div>
 <div class="workspace">
-<aside class="toolbox">
-<div class="panel-title">TOOLBOX</div>
-<button id="selectBtn" class="active" onclick="setTool('select')">Select</button><button id="moveBtn" onclick="setTool('translate')">Move</button><button id="rotateBtn" onclick="setTool('rotate')">Rotate</button><button id="scaleBtn" onclick="setTool('scale')">Scale</button>
-<div class="panel-title">MODELING</div>
-<button onclick="extrudeObject()">Extrude</button><button onclick="bevelObject()">Bevel</button><button onclick="duplicateObject()">Duplicate</button><button onclick="deleteObject()">Delete</button>
-<div class="panel-title">VIEW</div><button onclick="resetCamera()">Perspective</button><button onclick="toggleGrid()">Toggle Grid</button>
-</aside>
-<main class="viewport-area"><div class="viewport-header"><span>Perspective View</span><span>Shading | Lighting | Show</span></div><div id="viewport"><div id="status">Ready | Perspective View</div></div></main>
-<aside class="outliner"><div class="panel-title">OUTLINER</div><div id="objectList"></div></aside>
+ <aside class="toolbox">
+  <div class="panel-title">TOOLBOX</div>
+  <button id="selectBtn" class="active" data-tool="select">Select</button><button id="moveBtn" data-tool="translate">Move</button><button id="rotateBtn" data-tool="rotate">Rotate</button><button id="scaleBtn" data-tool="scale">Scale</button><button id="universalBtn" data-tool="translate">Universal Manipulator (Move)</button>
+  <div class="panel-title">MODELING</div>
+  <button data-action="extrudeObject">Extrude Face*</button><button data-action="bevelObject">Bevel*</button><button data-action="insertEdgeLoop">Insert Edge Loop*</button><button data-action="multiCut">Multi-Cut*</button><button data-action="mergeVertices">Merge*</button><button data-action="bridgeEdges">Bridge*</button>
+  <div class="panel-title">VIEW</div><button data-action="resetCamera">Perspective</button><button data-action="toggleGrid">Toggle Grid</button><button data-action="toggleAxes">Toggle Axes</button>
+ </aside>
+ <main class="viewport-area"><div class="viewport-header"><span>Perspective View</span><span>Shading: Smooth &nbsp;|&nbsp; Lighting: Default</span></div><div id="viewport"><div id="status">Ready | Perspective View</div><div class="viewport-hint">LMB: Select · MMB: Pan · Wheel: Zoom</div><div class="toast" id="toast"></div></div></main>
+ <aside class="outliner" id="outliner"><div class="outliner-head"><div class="panel-title">OUTLINER</div><button data-action="clearScene" title="Clear scene">Clear</button></div><div id="objectList"></div></aside>
 </div>
 <footer class="timeline">
-<div class="timeline-top"><div class="timeline-controls"><button onclick="changeFrame(-1)">◀</button><button onclick="togglePlayback()" id="playBtn">▶</button><button onclick="stopPlayback()">■</button><button onclick="changeFrame(1)">▶|</button></div><span>Frame: <b id="frameNumber">1</b></span></div>
-<input type="range" id="timeline" min="1" max="120" value="1"><div class="frame-labels"><span>1</span><span>30</span><span>60</span><span>90</span><span>120</span></div>
+ <div class="timeline-top"><div class="timeline-controls"><button data-action="previousFrame" title="Previous frame">|◀</button><button data-action="togglePlayback" id="playBtn" title="Play">▶</button><button data-action="stopPlayback" title="Stop">■</button><button data-action="nextFrame" title="Next frame">▶|</button></div><span>Frame: <b id="frameNumber">1</b> / 120</span></div>
+ <input type="range" id="timeline" min="1" max="120" value="1"><div class="frame-labels"><span>1</span><span>30</span><span>60</span><span>90</span><span>120</span></div>
 </footer>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
-import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js';
-import { TransformControls } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/TransformControls.js';
-import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
-import { OBJLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/OBJLoader.js';
-import { STLLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/STLLoader.js';
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {TransformControls} from 'three/addons/controls/TransformControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OBJLoader} from 'three/addons/loaders/OBJLoader.js';
+import {MTLLoader} from 'three/addons/loaders/MTLLoader.js';
+import {STLLoader} from 'three/addons/loaders/STLLoader.js';
 
-// TOP MENU + FILE IMPORT
-function closeMenus(){
-    document.querySelectorAll('.dropdown').forEach(menu=>menu.classList.remove('open'));
-    document.querySelectorAll('.menu-trigger').forEach(button=>button.setAttribute('aria-expanded','false'));
-}
-function toggleMenu(id,trigger){
-    const target=document.getElementById(id);
-    const shouldOpen=!target.classList.contains('open');
-    closeMenus();
-    if(shouldOpen){target.classList.add('open');trigger.setAttribute('aria-expanded','true');}
-}
-document.addEventListener('click',event=>{
-    if(!event.target.closest('.menu-wrap')) closeMenus();
-});
-document.addEventListener('keydown',event=>{if(event.key==='Escape') closeMenus();});
-function openModelImport(){
-    closeMenus();
-    document.getElementById('modelFileInput').click();
-}
-function newScene(){
-    closeMenus();
-    objects.forEach(object=>scene.remove(object));
-    objects=[];
-    selectedObject=null;
-    transform.detach();
-    updateOutliner();
-    document.getElementById('status').textContent='New scene';
-}
-function selectAllObjects(){
-    if(!objects.length)return;
-    // Select the first scene object; the Outliner retains access to every object.
-    selectObject(objects[0]);
-    document.getElementById('status').textContent='Scene objects: '+objects.length;
-}
-const modelFileInput=document.getElementById('modelFileInput');
-modelFileInput.addEventListener('change',async event=>{
-    const file=event.target.files?.[0];
-    if(!file)return;
-    const extension=file.name.split('.').pop().toLowerCase();
-    const url=URL.createObjectURL(file);
-    document.getElementById('status').textContent='Importing '+file.name+'…';
-    try{
-        if(extension==='glb'||extension==='gltf'){
-            const loader=new GLTFLoader();
-            loader.load(url,gltf=>{
-                addImportedModel(gltf.scene,file.name);
-                URL.revokeObjectURL(url);
-            },undefined,error=>{
-                console.error(error);
-                document.getElementById('status').textContent='Could not import '+file.name;
-                URL.revokeObjectURL(url);
-            });
-        }else if(extension==='obj'){
-            const text=await file.text();
-            const model=new OBJLoader().parse(text);
-            addImportedModel(model,file.name);
-            URL.revokeObjectURL(url);
-        }else if(extension==='stl'){
-            const buffer=await file.arrayBuffer();
-            const geometry=new STLLoader().parse(buffer);
-            geometry.computeVertexNormals();
-            const material=new THREE.MeshStandardMaterial({color:0x999999,roughness:0.65});
-            const model=new THREE.Mesh(geometry,material);
-            addImportedModel(model,file.name);
-            URL.revokeObjectURL(url);
-        }else{
-            throw new Error('Unsupported file format');
-        }
-    }catch(error){
-        console.error(error);
-        document.getElementById('status').textContent='Import failed: '+error.message;
-        URL.revokeObjectURL(url);
-    }finally{
-        modelFileInput.value='';
-    }
-});
-function addImportedModel(model,fileName){
-    const root=new THREE.Group();
-    root.name=fileName.replace(/\.[^.]+$/,'')||'Imported_Model';
-    root.add(model);
-    scene.add(root);
-    // Center the imported geometry around its own origin and normalize its size.
-    const bounds=new THREE.Box3().setFromObject(root);
-    if(!bounds.isEmpty()){
-        const center=bounds.getCenter(new THREE.Vector3());
-        root.position.sub(center);
-        const size=bounds.getSize(new THREE.Vector3());
-        const maxDimension=Math.max(size.x,size.y,size.z);
-        if(maxDimension>0){
-            const factor=4/maxDimension;
-            root.scale.setScalar(factor);
-        }
-    }
-    objects.push(root);
-    selectObject(root);
-    updateOutliner();
-    document.getElementById('status').textContent='Imported: '+root.name;
-}
-
-const container=document.getElementById('viewport');
+const $=id=>document.getElementById(id);
+const container=$('viewport'), status=$('status'), fileInput=$('modelFileInput');
+let objects=[],selectedObject=null,activeTool='select',gridVisible=true,axesVisible=true;
+const objectRegistry=new Map();
+let playing=false,lastTick=0,animationId=null,currentFrame=1;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x252525);
-const camera=new THREE.PerspectiveCamera(60,1,0.1,1000);camera.position.set(7,6,9);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;container.appendChild(renderer.domElement);
-const orbit=new OrbitControls(camera,renderer.domElement);orbit.enableDamping=true;
-scene.add(new THREE.AmbientLight(0xffffff,1.1));
-const light=new THREE.DirectionalLight(0xffffff,2);light.position.set(6,10,7);light.castShadow=true;scene.add(light);
+const camera=new THREE.PerspectiveCamera(55,1,.1,2000);camera.position.set(7,6,9);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;container.appendChild(renderer.domElement);
+const orbit=new OrbitControls(camera,renderer.domElement);orbit.enableDamping=true;orbit.dampingFactor=.07;orbit.target.set(0,.7,0);
+scene.add(new THREE.HemisphereLight(0xffffff,0x555566,1.5));
+const keyLight=new THREE.DirectionalLight(0xffffff,2.1);keyLight.position.set(6,10,7);keyLight.castShadow=true;scene.add(keyLight);
 const grid=new THREE.GridHelper(30,30,0x777777,0x444444);scene.add(grid);
 const axes=new THREE.AxesHelper(3);scene.add(axes);
 const transform=new TransformControls(camera,renderer.domElement);scene.add(transform.getHelper());
-transform.addEventListener('dragging-changed',event=>{orbit.enabled=!event.value});
-let objects=[],selectedObject=null,gridVisible=true;
-function updateOutliner(){const list=document.getElementById('objectList');list.innerHTML='';objects.forEach(obj=>{const item=document.createElement('div');item.className='outliner-item'+(obj===selectedObject?' selected':'');item.textContent=obj.name;item.onclick=()=>selectObject(obj);list.appendChild(item)})}
-function selectObject(obj){selectedObject=obj;transform.attach(obj);updateOutliner();document.getElementById('status').textContent='Selected: '+obj.name}
-function createObject(type){let geometry;switch(type){case'sphere':geometry=new THREE.SphereGeometry(1,32,24);break;case'cylinder':geometry=new THREE.CylinderGeometry(1,1,2,32);break;case'cone':geometry=new THREE.ConeGeometry(1,2,32);break;default:geometry=new THREE.BoxGeometry(2,2,2)}
-const material=new THREE.MeshStandardMaterial({color:0x999999,roughness:0.55,metalness:0.1});const mesh=new THREE.Mesh(geometry,material);mesh.name=type.charAt(0).toUpperCase()+type.slice(1)+'_'+(objects.length+1);mesh.position.y=1;mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);objects.push(mesh);selectObject(mesh);updateOutliner()}
-function deleteObject(){if(!selectedObject)return;scene.remove(selectedObject);objects=objects.filter(obj=>obj!==selectedObject);transform.detach();selectedObject=null;updateOutliner()}
-function duplicateObject(){if(!selectedObject)return;const clone=selectedObject.clone();clone.name=selectedObject.name+'_Copy';clone.position.x+=2;scene.add(clone);objects.push(clone);selectObject(clone);updateOutliner()}
-function setTool(tool){document.querySelectorAll('.toolbox button').forEach(btn=>btn.classList.remove('active'));const ids={select:'selectBtn',translate:'moveBtn',rotate:'rotateBtn',scale:'scaleBtn'};document.getElementById(ids[tool]).classList.add('active');if(tool==='select'){transform.detach()}else if(selectedObject){transform.attach(selectedObject);transform.setMode(tool)}document.getElementById('status').textContent='Tool: '+tool}
-function extrudeObject(){if(!selectedObject)return;selectedObject.scale.y*=1.25;document.getElementById('status').textContent='Extrude approximation applied'}
-function bevelObject(){if(!selectedObject)return;selectedObject.geometry=selectedObject.geometry.clone();selectedObject.geometry.computeVertexNormals();document.getElementById('status').textContent='Normals recalculated'}
-function resetCamera(){camera.position.set(7,6,9);orbit.target.set(0,0,0);orbit.update()}
-function toggleGrid(){gridVisible=!gridVisible;grid.visible=gridVisible;axes.visible=gridVisible}
+let transformBefore=null;
+transform.addEventListener('dragging-changed',e=>{orbit.enabled=!e.value;if(e.value)transformBefore=snapshot();else if(transformBefore){undoStack.push(transformBefore);redoStack.length=0;transformBefore=null;syncOutliner()}});
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
-renderer.domElement.addEventListener('pointerdown',event=>{if(transform.dragging)return;const rect=renderer.domElement.getBoundingClientRect();pointer.x=((event.clientX-rect.left)/rect.width)*2-1;pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(objects,true);if(hits.length){let target=hits[0].object;while(target.parent&&!objects.includes(target))target=target.parent;if(objects.includes(target))selectObject(target)}});
-const timeline=document.getElementById('timeline'),frameNumber=document.getElementById('frameNumber');let playing=false,lastTime=0,animationId=null;
-timeline.addEventListener('input',()=>{frameNumber.textContent=timeline.value});
-function changeFrame(amount){timeline.value=Math.max(1,Math.min(120,Number(timeline.value)+amount));frameNumber.textContent=timeline.value}
-function togglePlayback(){playing=!playing;document.getElementById('playBtn').textContent=playing?'Ⅱ':'▶';if(playing){lastTime=0;animateTimeline()}else cancelAnimationFrame(animationId)}
-function animateTimeline(time){if(!playing)return;if(!lastTime)lastTime=time;if(time-lastTime>=100){let frame=Number(timeline.value)+1;if(frame>120)frame=1;timeline.value=frame;frameNumber.textContent=frame;lastTime=time}animationId=requestAnimationFrame(animateTimeline)}
-function stopPlayback(){playing=false;cancelAnimationFrame(animationId);document.getElementById('playBtn').textContent='▶';timeline.value=1;frameNumber.textContent=1}
-function resize(){const width=container.clientWidth,height=container.clientHeight;if(!width||!height)return;camera.aspect=width/height;camera.updateProjectionMatrix();renderer.setSize(width,height)}
-const resizeObserver=new ResizeObserver(resize);resizeObserver.observe(container);resize();
+const undoStack=[],redoStack=[];let restoring=false;
+function say(message){status.textContent=message;const t=$('toast');t.textContent=message;t.classList.add('show');clearTimeout(say.timer);say.timer=setTimeout(()=>t.classList.remove('show'),1800)}
+function closeMenus(){document.querySelectorAll('.dropdown').forEach(m=>m.classList.remove('open'));document.querySelectorAll('.menu-trigger').forEach(b=>b.setAttribute('aria-expanded','false'))}
+function toggleMenu(id,trigger){const el=$(id),open=!el.classList.contains('open');closeMenus();if(open){el.classList.add('open');trigger.setAttribute('aria-expanded','true')}}
+document.addEventListener('click',e=>{const trigger=e.target.closest('.menu-trigger');if(trigger){toggleMenu(trigger.dataset.menu,trigger);return}if(!e.target.closest('.menu-wrap'))closeMenus();
+ const create=e.target.closest('[data-create]');if(create){createObject(create.dataset.create);closeMenus();return}
+ const tool=e.target.closest('[data-tool]');if(tool){setTool(tool.dataset.tool);closeMenus();return}
+ const action=e.target.closest('[data-action]');if(action){const fn=actions[action.dataset.action];if(fn)fn();closeMenus()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus();if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo()}if(e.key==='Delete'||e.key==='Backspace'){if(!['INPUT','TEXTAREA'].includes(document.activeElement.tagName))deleteObject()}});
+function snapshot(){return objects.map(o=>({uuid:o.uuid,name:o.name,position:o.position.toArray(),rotation:o.rotation.toArray(),scale:o.scale.toArray(),visible:o.visible}))}
+function saveHistory(){if(restoring)return;undoStack.push(snapshot());if(undoStack.length>60)undoStack.shift();redoStack.length=0}
+function restoreSnapshot(data){restoring=true;const wanted=new Set(data.map(x=>x.uuid));objects.slice().forEach(o=>{if(!wanted.has(o.uuid)){scene.remove(o);objects=objects.filter(v=>v!==o)}});data.forEach(d=>{let o=objects.find(v=>v.uuid===d.uuid)||objectRegistry.get(d.uuid);if(!o)return;if(!objects.includes(o)){scene.add(o);objects.push(o)}o.name=d.name;o.position.fromArray(d.position);o.rotation.fromArray(d.rotation);o.scale.fromArray(d.scale);o.visible=d.visible});restoring=false;selectObject(null);syncOutliner()}
+function undo(){if(!undoStack.length){say('Nothing to undo');return}redoStack.push(snapshot());restoreSnapshot(undoStack.pop());say('Undo')}
+function redo(){if(!redoStack.length){say('Nothing to redo');return}undoStack.push(snapshot());restoreSnapshot(redoStack.pop());say('Redo')}
+function disposeObject(root){root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>m.dispose())}})}
+function syncOutliner(){const list=$('objectList');list.replaceChildren();objects.forEach(obj=>{const item=document.createElement('div');item.className='outliner-item'+(obj===selectedObject?' selected':'');const kind=document.createElement('span');kind.className='kind';kind.textContent=obj.isGroup?'▱':obj.isMesh?'◇':'○';const name=document.createElement('span');name.className='name';name.textContent=obj.name;item.append(kind,name);item.title=obj.name;item.addEventListener('click',()=>selectObject(obj));list.append(item)})}
+function selectObject(obj){selectedObject=obj;if(obj){transform.attach(obj);transform.setMode(activeTool==='select'?'translate':activeTool)}else transform.detach();syncOutliner();say(obj?'Selected: '+obj.name:'Selection cleared')}
+function createObject(type){let geometry;switch(type){case'sphere':geometry=new THREE.SphereGeometry(1,32,24);break;case'cylinder':geometry=new THREE.CylinderGeometry(1,1,2,32);break;case'cone':geometry=new THREE.ConeGeometry(1,2,32);break;default:type='cube';geometry=new THREE.BoxGeometry(2,2,2)}
+ const mesh=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:0x999999,roughness:.55,metalness:.08}));mesh.name=type[0].toUpperCase()+type.slice(1)+'_'+(objects.length+1);mesh.position.set((objects.length%4)*2,1,Math.floor(objects.length/4)*2);mesh.castShadow=true;mesh.receiveShadow=true;saveHistory();scene.add(mesh);objects.push(mesh);objectRegistry.set(mesh.uuid,mesh);selectObject(mesh);say('Created '+mesh.name)}
+function deleteObject(){if(!selectedObject){say('Select an object first');return}const o=selectedObject;saveHistory();scene.remove(o);objects=objects.filter(x=>x!==o);transform.detach();selectedObject=null;syncOutliner();say('Deleted '+o.name)}
+function duplicateObject(){if(!selectedObject){say('Select an object first');return}saveHistory();const clone=selectedObject.clone(true);clone.name=selectedObject.name+'_Copy';clone.position.x+=2;clone.traverse(o=>{if(o.isMesh){o.geometry=o.geometry.clone();if(Array.isArray(o.material))o.material=o.material.map(m=>m.clone());else if(o.material)o.material=o.material.clone()}});scene.add(clone);objects.push(clone);objectRegistry.set(clone.uuid,clone);selectObject(clone);say('Duplicated object')}
+function setTool(tool){activeTool=tool;document.querySelectorAll('.toolbox [data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===tool));if(selectedObject){transform.attach(selectedObject);transform.setMode(tool==='select'?'translate':tool)}else transform.detach();if(tool==='select')transform.detach();say('Tool: '+({select:'Select',translate:'Move',rotate:'Rotate',scale:'Scale'}[tool]||tool))}
+function deselectObject(){selectObject(null)}
+function selectAllObjects(){if(!objects.length){say('Scene is empty');return}selectObject(objects[0]);say('Select All: '+objects.length+' scene objects (first object active)')}
+function clearScene(){if(!objects.length)return;saveHistory();objects.forEach(o=>scene.remove(o));objects=[];selectedObject=null;transform.detach();syncOutliner();say('Scene cleared')}
+function newScene(){clearScene();resetCamera();say('New scene')}
+function resetCamera(){camera.position.set(7,6,9);orbit.target.set(0,.7,0);orbit.update();say('Perspective view reset')}
+function toggleGrid(){gridVisible=!gridVisible;grid.visible=gridVisible;say('Grid '+(gridVisible?'on':'off'))}
+function toggleAxes(){axesVisible=!axesVisible;axes.visible=axesVisible;say('Axes '+(axesVisible?'on':'off'))}
+function toggleOutliner(){$('outliner').classList.toggle('collapsed')}
+function openModelImport(){fileInput.click()}
+function importFiles(files){const fileMap=new Map();files.forEach(f=>fileMap.set(f.name.toLowerCase(),f));const main=files.find(f=>/\.(glb|gltf|obj|stl)$/i.test(f.name));if(!main){say('Choose a GLB, GLTF, OBJ or STL file');return}
+ const manager=new THREE.LoadingManager();const urls=[];manager.setURLModifier(url=>{const key=decodeURIComponent(url.split(/[?#]/)[0].split('/').pop()).toLowerCase();const f=fileMap.get(key);if(f){const u=URL.createObjectURL(f);urls.push(u);return u}return url});
+ const done=model=>{addImportedModel(model,main.name);urls.forEach(URL.revokeObjectURL);say('Imported: '+main.name)};
+ const fail=err=>{console.error(err);urls.forEach(URL.revokeObjectURL);say('Import failed: '+(err?.message||'Loader error'))};
+ say('Importing '+main.name+'…');
+ if(/\.glb$|\.gltf$/i.test(main.name)){const loader=new GLTFLoader(manager);const reader=new FileReader();reader.onload=()=>{const data=reader.result;const path=main.webkitRelativePath?main.webkitRelativePath.split('/').slice(0,-1).join('/')+'/':'';loader.parse(data,path,gltf=>done(gltf.scene),fail)};reader.onerror=()=>fail(reader.error);reader.readAsArrayBuffer(main)}
+ else if(/\.obj$/i.test(main.name)){const reader=new FileReader();reader.onload=()=>{try{const objLoader=new OBJLoader(manager);const mtl=files.find(f=>/\.mtl$/i.test(f.name));if(mtl){const mr=new FileReader();mr.onload=()=>{try{const materials=new MTLLoader(manager).parse(mr.result,'');materials.preload();objLoader.setMaterials(materials);done(objLoader.parse(reader.result))}catch(e){fail(e)}};mr.readAsText(mtl)}else done(objLoader.parse(reader.result))}catch(e){fail(e)}};reader.readAsText(main)}
+ else {const reader=new FileReader();reader.onload=()=>{try{const geo=new STLLoader().parse(reader.result);geo.computeVertexNormals();const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x999999,roughness:.65}));done(mesh)}catch(e){fail(e)}};reader.readAsArrayBuffer(main)}
+}
+fileInput.addEventListener('change',()=>{if(fileInput.files.length)importFiles([...fileInput.files]);fileInput.value=''});
+function addImportedModel(model,fileName){saveHistory();const root=new THREE.Group();root.name=fileName.replace(/\.[^.]+$/,'')||'Imported_Model';root.add(model);scene.add(root);const bounds=new THREE.Box3().setFromObject(root);if(!bounds.isEmpty()){const center=bounds.getCenter(new THREE.Vector3());root.position.sub(center);const size=bounds.getSize(new THREE.Vector3());const max=Math.max(size.x,size.y,size.z);if(max>0)root.scale.setScalar(4/max)}root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m.isMeshStandardMaterial||m.isMeshPhysicalMaterial){m.side=THREE.DoubleSide}})}}});objects.push(root);objectRegistry.set(root.uuid,root);selectObject(root);syncOutliner()}
+function raycastSelect(e){if(transform.dragging)return;const rect=renderer.domElement.getBoundingClientRect();pointer.x=(e.clientX-rect.left)/rect.width*2-1;pointer.y=-(e.clientY-rect.top)/rect.height*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(objects,true);if(hits.length){let target=hits[0].object;while(target.parent&&!objects.includes(target))target=target.parent;selectObject(target)}else if(activeTool==='select')deselectObject()}
+renderer.domElement.addEventListener('pointerdown',e=>{if(e.button===0&&activeTool==='select'&&!transform.dragging)raycastSelect(e)});
+function previousFrame(){setFrame(currentFrame-1)}function nextFrame(){setFrame(currentFrame+1)}
+function setFrame(v){currentFrame=Math.max(1,Math.min(120,v));$('timeline').value=currentFrame;$('frameNumber').textContent=currentFrame}
+$('timeline').addEventListener('input',e=>setFrame(Number(e.target.value)));
+function togglePlayback(){playing=!playing;$('playBtn').textContent=playing?'Ⅱ':'▶';if(playing){lastTick=0;animationId=requestAnimationFrame(timelineTick)}else cancelAnimationFrame(animationId)}
+function timelineTick(time){if(!playing)return;if(!lastTick)lastTick=time;if(time-lastTick>=100){setFrame(currentFrame+1);if(currentFrame>=120)setFrame(1);lastTick=time}animationId=requestAnimationFrame(timelineTick)}
+function stopPlayback(){playing=false;cancelAnimationFrame(animationId);$('playBtn').textContent='▶';setFrame(1)}
+function resize(){const w=container.clientWidth,h=container.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}
+const resizeObserver=new ResizeObserver(resize);resizeObserver.observe(container);window.addEventListener('resize',resize);resize();
+const actions={newScene,openModelImport,closeMenus,undo,redo,duplicateObject,deleteObject,selectAllObjects,deselectObject,resetCamera,toggleGrid,toggleAxes,toggleOutliner,clearScene,extrudeObject:()=>say('Extrude Face: not yet implemented — face-level topology editing is required.'),bevelObject:()=>say('Bevel: not yet implemented — edge-level topology editing is required.'),insertEdgeLoop:()=>say('Insert Edge Loop: placeholder; topology editing is not yet implemented.'),multiCut:()=>say('Multi-Cut: placeholder; topology editing is not yet implemented.'),mergeVertices:()=>say('Merge: placeholder; vertex selection and welding are not yet implemented.'),bridgeEdges:()=>say('Bridge: placeholder; edge-loop selection is not yet implemented.'),previousFrame,nextFrame,togglePlayback,stopPlayback};
 function render(){requestAnimationFrame(render);orbit.update();renderer.render(scene,camera)}
-createObject('box');render();
-Object.assign(window,{createObject,deleteObject,duplicateObject,selectObject,setTool,extrudeObject,bevelObject,resetCamera,toggleGrid,changeFrame,togglePlayback,stopPlayback,toggleMenu,closeMenus,openModelImport,newScene,selectAllObjects});
+createObject('cube');undoStack.length=0;render();
+window.addEventListener('beforeunload',()=>{resizeObserver.disconnect();renderer.dispose()});
 </script>
 </body>
 </html>
